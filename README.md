@@ -1,17 +1,95 @@
-# AI-Based Stock Market Prediction and Portfolio Optimization System
+# AI-Based Stock Market Prediction and Portfolio Optimization
 
-This project is being built in small, testable stages from the supplied PRD.
-The first stage downloads raw market and macroeconomic observations; it does
-not clean, fill, or model the data.
+An educational, step-by-step Python project for exploring how market data,
+time-series models, news sentiment, and portfolio risk analysis can fit into
+one research workflow.
 
-## Step 1: Download raw data
+> **Educational use only, not financial advice.** This project is not a
+> trading bot and does not promise returns.
 
-### Requirements
+## Project at a glance
 
-- Python 3.11
-- Network access to Yahoo Finance and FRED
+The long-term goal follows the supplied capstone PRD: forecast next-day
+adjusted-price log returns, evaluate models on chronological data, test news
+sentiment, and use risk-aware portfolio methods to explain possible
+allocations. The project is being implemented one stage at a time.
 
-Create and activate a virtual environment, then install the pinned packages:
+### What is implemented now
+
+- Download daily market observations for 10 configured US equities, the
+  S&P 500 benchmark, and the VIX index.
+- Download four macroeconomic series from FRED.
+- Save the raw data as Parquet files under `data/raw/`.
+- Browse the downloaded data in a read-only Streamlit dashboard.
+- Run offline tests for configuration validation, data reshaping, and
+  dashboard pages.
+
+### What is not implemented yet
+
+Data cleaning and its quality report, technical features, EDA, financial
+math, forecasting models, sentiment analysis, portfolio optimization, and
+BUY/HOLD/SELL recommendations remain future steps. The dashboard currently
+shows data only; it does not display predictions or investment results.
+
+## Visual guide
+
+### End-to-end project workflow
+
+Blue boxes are implemented. Dashed boxes are planned and are not yet
+available in this repository.
+
+<p align="center">
+  <img src="docs/images/project-workflow.svg"
+       alt="Flowchart from public market and macro sources through ingestion, planned processing and models, portfolio recommendations, and a dashboard that reads saved outputs"
+       width="100%">
+</p>
+
+### Dashboard pages available now
+
+This is a map of the current dashboard, not a screenshot or a forecast. The
+page displays actual saved data when you run it locally.
+
+<p align="center">
+  <img src="docs/images/dashboard-guide.svg"
+       alt="Guide to the current dashboard: overview, market price explorer, and FRED macro series explorer"
+       width="100%">
+</p>
+
+## Data sources and outputs
+
+The settings live in [`config.yaml`](config.yaml):
+
+| Data | Current configuration | Saved file |
+|---|---|---|
+| Equities | AAPL, MSFT, JPM, XOM, JNJ, PG, NVDA, KO, CAT, HD | `data/raw/prices.parquet` |
+| Benchmark | S&P 500 (`^GSPC`) | `data/raw/prices.parquet` |
+| Volatility index | VIX (`^VIX`) | `data/raw/prices.parquet` |
+| FRED macro series | DGS10, DGS3MO, CPIAUCSL, UNRATE | `data/raw/macro.parquet` |
+
+The configured start date is 2015-01-01. The end date defaults to the current
+date, which Yahoo Finance treats as an exclusive bound. This provides more
+than the PRD's minimum eight years of history when the data sources return
+the requested observations.
+
+`prices.parquet` is a tidy table with one row per date and symbol. Its columns
+are `date`, `ticker`, `Open`, `High`, `Low`, `Close`, `Adj Close`, and
+`Volume`. Adjusted close is retained for stock-return calculations. If Yahoo
+does not provide an adjusted-close field for an index, its close is used
+instead; indices do not have stock splits or dividends.
+
+`macro.parquet` is a tidy table with `date`, `series`, and `value` columns.
+Its dates are FRED observation dates, **not necessarily the dates the data
+became public**. Do not use a macro value in a historical prediction before
+its release date. The point-in-time release-date alignment is not implemented
+yet.
+
+The Parquet downloads are excluded from Git: run ingestion locally to create
+them. The dashboard deliberately leaves missing raw values visible rather
+than filling or inventing observations.
+
+## Run it locally
+
+Use Python 3.11 from the project root. On Windows PowerShell:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -19,67 +97,116 @@ py -3.11 -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Run the downloader from the project root:
+### 1. Download the data
+
+Network access to Yahoo Finance and FRED is required:
 
 ```powershell
 python -m src.ingest
 ```
 
-It downloads daily OHLCV and adjusted close for the 10 configured equities,
-the S&P 500 benchmark, and VIX, plus the four configured FRED series.
-Yahoo Finance's `end` date is exclusive; `end_date: null` uses today's date
-and therefore asks for data only through the last completed calendar day.
-Downloads are saved as:
+Expected output: the command reports the number of saved price and macro
+rows and the paths under `data/raw/`. Counts vary with the run date and the
+source data. The raw download is not the cleaned, gap-free panel required
+for modelling.
 
-- `data/raw/prices.parquet`: one row per ticker and date, with OHLCV and
-  `Adj Close`.
-- `data/raw/macro.parquet`: one row per FRED observation date and series.
+### 2. Open the dashboard
 
-If Yahoo Finance does not provide an adjusted-close field for the benchmark
-or VIX, the downloader uses their close as the adjusted-close value; these
-indices have no stock split or dividend adjustments. Equity rows still
-require Yahoo Finance's adjusted-close field.
+```powershell
+python -m streamlit run dashboard/app.py
+```
 
-The raw files are not modified by later cleaning steps. The FRED endpoint
-provides observation dates, which are not necessarily publication dates.
-Do not expose a macro observation to a model until its actual release date;
-the later feature pipeline must enforce this publication-time rule rather
-than treating the observation date as a release date.
-The combined Yahoo response may also contain dates present in one symbol's
-calendar but not in the U.S. equity calendar (for example, VIX-only dates);
-these rows can have missing stock prices and are intentionally left for the
-Step 2 calendar-alignment and quality-reporting pipeline.
+Open the local URL printed by Streamlit, usually
+[http://localhost:8501](http://localhost:8501). The app reads the saved
+Parquet files and caches them during the session; it does not download data
+or train models when it loads.
 
-### Test
+Current pages:
 
-Run the network-free unit tests:
+1. **Overview** — available symbols and series, row counts, and date coverage.
+2. **Market data** — choose a symbol and date range to inspect adjusted-close
+   history and its raw rows.
+3. **Macro data** — choose a FRED series to inspect its observations and
+   values.
+
+If the Parquet files are missing, run the ingestion command first.
+
+### 3. Run tests
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Expected: six tests pass, covering the eight-year/ticker configuration,
-short-history rejection, Yahoo Finance normalization (including index
-adjusted-close handling), tidy FRED reshaping, and rendering all dashboard
-pages from the saved data.
+The tests are offline and do not download data.
 
-## Browse the Step 1 data
+## Repository layout
 
-Start the read-only dashboard from the project root:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run dashboard/app.py
+```text
+.
+├── config.yaml                 # Universe and source settings
+├── data/
+│   ├── raw/                    # Downloaded Parquet files (git-ignored)
+│   └── processed/              # Reserved for cleaned/features data
+├── dashboard/
+│   └── app.py                  # Read-only Streamlit data explorer
+├── docs/
+│   └── images/                 # README workflow and dashboard diagrams
+├── models/                     # Reserved for saved model artifacts
+├── notebooks/                  # Reserved for EDA
+├── reports/                    # Reserved for reports and figures
+├── src/
+│   └── ingest.py               # Yahoo Finance and FRED downloader
+├── tests/
+│   ├── test_dashboard.py
+│   └── test_ingest.py
+└── requirements.txt            # Pinned packages for current project stage
 ```
 
-Streamlit prints a local URL (usually `http://localhost:8501`) to open in your
-browser. The dashboard shows an overview, adjusted-close history by ticker,
-and individual FRED series. It reads the saved Parquet files and does not
-download data or train models when it loads. FRED plots show observation
-dates, not release dates. This early-stage view does not yet include
-predictions or portfolio analytics.
+## Build roadmap
 
-The full project will add cleaning, features, modeling, portfolio
-optimization, recommendations, and the complete dashboard in the order
-specified by the PRD.
+The remaining project stages will be implemented in this order:
 
-**Educational use only, not financial advice.**
+1. **Ingestion** — download prices, benchmark, volatility index, and macro
+   observations.
+2. **Cleaning** — remove duplicate dates before calendar alignment, handle
+   short gaps without back-filling, flag suspicious returns, validate OHLC,
+   and generate a data-quality report.
+3. **Features and EDA** — calculate lagged indicators, generate sequence
+   windows, and document exploratory findings.
+4. **Financial math** — implement returns, covariance, Beta, Sharpe,
+   drawdown, and gradient-descent regression from scratch; compare with
+   established libraries.
+5. **Classical ML** — compare a naive baseline with linear/Ridge, Random
+   Forest, XGBoost, and SVR on chronological splits.
+6. **Deep learning** — evaluate LSTM, GRU, BiLSTM, and Transformer models
+   against the same held-out dates.
+7. **Sentiment** — score news with FinBERT and VADER, align after-market
+   articles to the next session, and measure results with and without
+   sentiment.
+8. **Portfolio** — optimize weights without using the test period, check the
+   efficient frontier with Monte Carlo portfolios, and backtest against
+   equal-weight and benchmark portfolios.
+9. **Recommendations** — explain transparent BUY/HOLD/SELL and rebalancing
+   rules.
+10. **Full dashboard and report** — present saved results without retraining
+    in the dashboard.
+
+No model performance, backtest result, or expected return is reported until
+it has actually been measured using the prescribed leakage-safe evaluation.
+
+## Technology
+
+Python 3.11, pandas, NumPy, yfinance, pandas-datareader/FRED, PyYAML,
+PyArrow/Parquet, Plotly, Streamlit, and `unittest`. Additional ML and finance
+packages will be added when their project stages are implemented.
+
+## Important limitations
+
+- Raw data can contain missing rows and non-trading dates; the cleaning
+  pipeline has not been built yet.
+- FRED observation dates are not release dates. Historical macro features
+  must be aligned to when each value was actually available.
+- The current dashboard is a data viewer, not a predictor or portfolio
+  recommendation tool.
+- Financial markets are uncertain. Educational outputs are not personal
+  investment advice.

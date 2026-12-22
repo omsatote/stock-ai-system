@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="760" viewBox="0 0 1440 760" role="img" aria-labelledby="title description">
+  <title id="title">Current dashboard guide</title>
+  <desc id="description">A UI map of the three current pages: an overview loaded from saved Parquet files, an adjusted-close market chart, and a FRED observation chart with a release-date warning. It is an illustration, not a screenshot.</desc>
+  <defs>
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 700 32px Arial, sans-serif; fill: #102a43; }
+      .copy { font: 15px Arial, sans-serif; fill: #40566b; }
+      .panel { fill: #fff; stroke: #ccd7e2; stroke-width: 2; }
+      .nav { fill: #e8f4ff; stroke: #1769aa; stroke-width: 2; }
+      .nav-text { font: 700 15px Arial, sans-serif; fill: #174b75; }
+      .heading { font: 700 20px Arial, sans-serif; fill: #17324d; }
+      .label { font: 700 14px Arial, sans-serif; fill: #40566b; }
+      .muted { font: 13px Arial, sans-serif; fill: #718096; }
+      .pill { fill: #fff6db; stroke: #d6a83c; stroke-width: 1.5; }
+      .pill-text { font: 13px Arial, sans-serif; fill: #73580e; }
+      .card { fill: #f8fafc; stroke: #d7e0e8; stroke-width: 1.5; }
+      .line { stroke: #1769aa; stroke-width: 3; fill: none; }
+      .axis { stroke: #b7c4d0; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect class="bg" width="1440" height="760" rx="24"/>
+  <text class="title" x="48" y="60">What the current data explorer shows</text>
+  <text class="copy" x="48" y="91">A guide to the real app pages. Charts use downloaded files; no prediction or portfolio result is shown.</text>
+
+  <rect class="panel" x="48" y="128" width="1344" height="570" rx="20"/>
+  <rect x="48" y="128" width="276" height="570" rx="20" fill="#f1f5f9"/>
+  <text class="heading" x="78" y="174">Stock Market</text>
+  <text class="heading" x="78" y="198">Data Explorer</text>
+  <text class="muted" x="78" y="238">NAVIGATE</text>
+
+  <rect class="nav" x="68" y="258" width="232" height="46" rx="10"/>
+  <text class="nav-text" x="88" y="287">Overview</text>
+  <rect class="card" x="68" y="318" width="232" height="46" rx="10"/>
+  <text class="label" x="88" y="347">Market data</text>
+  <rect class="card" x="68" y="378" width="232" height="46" rx="10"/>
+  <text class="label" x="88" y="407">Macro data</text>
+
+  <rect class="pill" x="68" y="578" width="232" height="84" rx="12"/>
+  <text class="pill-text" x="84" y="606">Educational use only,</text>
+  <text class="pill-text" x="84" y="628">not financial advice.</text>
+  <text class="muted" x="350" y="170">OVERVIEW PAGE</text>
+  <text class="heading" x="350" y="205">Raw data at a glance</text>
+  <text class="copy" x="350" y="235">Summary metrics are read from saved Parquet data.</text>
+
+  <rect class="card" x="350" y="260" width="300" height="88" rx="12"/>
+  <text class="label" x="374" y="292">Market symbols</text>
+  <text class="muted" x="374" y="322">Loaded from prices.parquet</text>
+  <rect class="card" x="672" y="260" width="300" height="88" rx="12"/>
+  <text class="label" x="696" y="292">Price rows</text>
+  <text class="muted" x="696" y="322">Loaded from prices.parquet</text>
+  <rect class="card" x="994" y="260" width="350" height="88" rx="12"/>
+  <text class="label" x="1018" y="292">FRED series</text>
+  <text class="muted" x="1018" y="322">Loaded from macro.parquet</text>
+
+  <text class="heading" x="350" y="400">Explore the data</text>
+  <rect class="card" x="350" y="420" width="470" height="205" rx="12"/>
+  <text class="label" x="374" y="453">Market data</text>
+  <text class="copy" x="374" y="480">Select a symbol and date range to view its</text>
+  <text class="copy" x="374" y="502">adjusted-close history and raw price rows.</text>
+  <path class="axis" d="M385 586H780M385 530V586"/>
+  <path class="line" d="M405 570H760"/>
+  <text class="muted" x="415" y="608">The selected ticker's actual chart appears here.</text>
+
+  <rect class="card" x="842" y="420" width="502" height="205" rx="12"/>
+  <text class="label" x="866" y="453">Macro data</text>
+  <text class="copy" x="866" y="480">Select a FRED series to inspect its recorded</text>
+  <text class="copy" x="866" y="502">values and observation dates.</text>
+  <rect class="pill" x="866" y="530" width="450" height="66" rx="10"/>
+  <text class="pill-text" x="884" y="557">Observation dates are not necessarily publication dates.</text>
+  <text class="pill-text" x="884" y="580">This chart is not a point-in-time trading signal.</text>
+
+  <text class="muted" x="350" y="668">Illustrative UI map, not a live screenshot. Dashboard values and charts come from your local data files.</text>
+</svg>
